@@ -77,6 +77,12 @@ bash scripts/init-cockpit.sh ~/my-agent-cockpit
 
 如果想先理解这个项目解决什么问题，读 `docs/why-agent-cockpit.zh.md`。英文版见 `docs/why-agent-cockpit.en.md`。
 
+如果需要更适合对外发布的文章版本，读 `docs/launch-article.zh.md`。英文版见 `docs/launch-article.en.md`。
+
+## 发布说明
+
+首个公开预览版发布说明见 `docs/release-v0.1.0-public-preview.zh.md`。英文版见 `docs/release-v0.1.0-public-preview.en.md`。
+
 ## 不包含什么
 
 这个公开包刻意不包含个人画像、私有任务历史、日报、项目台账、知识库、决策记录、设计归档、凭证和真实工作数据。它是脱敏后的方法论骨架，不是任何人的私有工作区备份。

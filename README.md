@@ -67,6 +67,12 @@ The script does not overwrite existing files by default. It copies templates and
 
 Read `docs/why-agent-cockpit.en.md` for the project rationale. Chinese version: `docs/why-agent-cockpit.zh.md`.
 
+For a more publication-ready explanation, see `docs/launch-article.en.md`. Chinese version: `docs/launch-article.zh.md`.
+
+## Release Notes
+
+The first public-preview release notes are in `docs/release-v0.1.0-public-preview.en.md`. Chinese version: `docs/release-v0.1.0-public-preview.zh.md`.
+
 ## Privacy Boundary
 
 This repository is a sanitized methodology skeleton. Replace example paths, registries, project names, and workspace conventions with your own private versions before use. Real user data, business data, account credentials, and internal company information should stay in your private workspace and should not enter a public repository.
