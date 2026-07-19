@@ -1,24 +1,72 @@
-# agent-cockpit
+# Agent Cockpit
 
-> 🚧 **开源版建设中（Work in progress）。** 名字先占位，脱敏后的公开版本内容陆续放出。
+Agent Cockpit is a model-agnostic, Markdown-first control plane for working with coding and research agents. It is not an agent runtime and does not replace tools like Codex, Claude Code, or Gemini CLI. It is a lightweight methodology layer for turning repeated AI work into scoped tasks, explicit facts, completion gates, handoff documents, and reusable skills.
 
-## What is agent-cockpit
+In short: your runtime makes the model use tools; Agent Cockpit makes the work bounded, evidence-backed, reviewable, and recoverable.
 
-**agent-cockpit** is an open, model-agnostic, markdown-first **personal engineering operating system / control plane for AI agents**.
+## Good Fit
 
-It turns research, proposals, demos, and tooling into workflows that are **verifiable, gated by completion criteria, self-evolving, and not locked to any vendor**.
+- You often ask coding agents or research agents to do research, planning, demos, scripts, or handoff documents.
+- You want each task to have facts, a brief, a ledger, and a deliverable.
+- You want explicit gates for risky actions such as publishing, deleting data, external messages, and batch commits.
+- You want repeated work to become profiles, skills, and reusable methods.
 
-Core ideas:
-- **Facts vs control plane** — raw instructions are stored as facts, compiled before execution, always traceable back to the original request.
-- **Completion-criteria ledger** — "looks done" isn't done; only passing pre-defined gates with logged evidence counts.
-- **Three-layer memory** — Karpathy LLM Wiki (organization) + OKF (portable format) + L0/L1/L2 (loading).
-- **Cross-runtime** — one canonical skill body, pointer per client; switch Claude Code / Codex / Gemini / Kimi by swapping the shell, never rewriting.
-- **Self-evolving skills** — train reusable skills like models: score, blind-judge, test, keep only measurable gains (ratchet).
+## Not A Good Fit
 
-## Status
+- You want a complete agent runtime out of the box.
+- You want built-in model calls, sandboxing, browser control, or cloud execution.
+- You want to reuse someone else's private tasks, knowledge base, or working memory.
 
-Design phase. Public methodology + tool scaffold will land here after desensitization.
+## What Is Included
 
-## License
+- `method/`: working rules, readiness checks, completion gates, task ledgers, recovery, and workspace isolation.
+- `profiles/`: task templates for research, proposals, demos, toolmaking, and handoff.
+- `skills/`: reusable local skills that are generic enough to publish.
+- `adapters/`: runtime routing notes for using the same method across agent clients.
+- `scripts/`: setup scripts for copying the public template into a private workspace.
+- `examples/`: safe templates for building your own private profile, state file, task folders, registries, journal, decisions, and knowledge base.
 
-TBD (will be an OSI-approved license at open-source release).
+## Languages
+
+- `README.md` is English by default for GitHub.
+- Chinese readers can start from `README.zh.md`.
+- Documents that have been genuinely translated use `.en.md` / `.zh.md` suffixes. Do not duplicate the same text as a fake translation; historical documents that still need translation keep their original filenames.
+
+## 10-Minute Start
+
+1. Fork or copy this repository as a private workspace template.
+2. Create a private user profile describing your collaboration preferences, risks, and common projects. You can use `method/user-profile-quickstart.md` to ask Claude Code, Codex, ChatGPT, Gemini, Gemini Code, Kimi Code, or other agents to draft it from their own interaction history.
+3. Pick one profile to try first, such as `profiles/research.md` or `profiles/handoff.md`.
+4. Create a task folder with at least `facts.md`, `brief.md`, and `ledger.md`.
+5. Fill `method/readiness.md` before execution.
+6. Track OPEN / CLOSED / BLOCKED work in `method/loop-ledger.md` format.
+7. Close the task against `method/completion-gates.md`.
+8. If the result is reusable, move the stable knowledge into your own knowledge base. See `method/kb-quickstart.md`.
+
+## Private Directories
+
+This public repository does not include real private `user-profile`, `project-state`, `tasks/`, `repo-config/`, `journal/`, `decision-records/`, or `kbs/` data. Build your private workspace from the templates in `examples/`.
+
+See `docs/private-workspace-migration.en.md` for the full migration path. Chinese version: `docs/private-workspace-migration.zh.md`.
+
+## User Profile
+
+If you do not know how to write a user profile, start with `method/user-profile-quickstart.md`. The recommended workflow is to ask several agents you already use to summarize your collaboration style, then manually remove private details, merge duplicates, and keep only stable preferences and safety boundaries.
+
+## Init Script
+
+Use the init script to copy this public template into your own private workspace:
+
+```bash
+bash scripts/init-cockpit.sh ~/my-agent-cockpit
+```
+
+The script does not overwrite existing files by default. It copies templates and examples only; it does not create real private data.
+
+## Why Agent Cockpit
+
+Read `docs/why-agent-cockpit.en.md` for the project rationale. Chinese version: `docs/why-agent-cockpit.zh.md`.
+
+## Privacy Boundary
+
+This repository is a sanitized methodology skeleton. Replace example paths, registries, project names, and workspace conventions with your own private versions before use. Real user data, business data, account credentials, and internal company information should stay in your private workspace and should not enter a public repository.

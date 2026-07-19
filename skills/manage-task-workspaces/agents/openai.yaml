@@ -1,0 +1,4 @@
+interface:
+  display_name: "多会话任务工作区"
+  short_description: "为并行 Agent 任务创建、检查、完成和修复隔离工作区"
+  default_prompt: "使用 $manage-task-workspaces 为当前写入任务创建安全的多仓库隔离工作区。"

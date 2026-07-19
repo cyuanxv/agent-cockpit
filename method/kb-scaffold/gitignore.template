@@ -1,0 +1,16 @@
+# 媒体二进制本地保留不进 git(与 Cockpit 体积红线一致)
+**/*.mp4
+**/*.mov
+**/*.webm
+**/*.m4a
+**/*.wav
+**/*.mp3
+**/*.aiff
+# 大原档(docx/pptx/psd 等)本地保留,精华 .md 进 git
+**/*.docx
+**/*.pptx
+**/*.psd
+# sandbox 整体不进 git(memory 规则:sandbox 不进 github,本地保留)
+sandbox/**
+!sandbox/.gitkeep
+.DS_Store

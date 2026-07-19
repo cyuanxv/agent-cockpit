@@ -1,0 +1,23 @@
+---
+type: public-i18n
+title: Proposal Profile
+description: English public companion for profiles/proposal.md.
+source: /profiles/proposal.md
+language: en
+---
+
+# Proposal Profile
+
+This is the English public companion for `/profiles/proposal.md`.
+
+## Purpose
+
+This task profile covers how to handle planning and proposal work before implementation.
+
+## How To Use
+
+Read this document together with the source Markdown when setting up your own private Agent Cockpit workspace. Replace example paths, project names, registries, and policies with your own local conventions.
+
+## Privacy Boundary
+
+The public repository intentionally excludes private user profiles, real task history, credentials, customer data, company data, and private knowledge bases.
