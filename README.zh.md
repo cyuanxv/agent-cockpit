@@ -98,3 +98,7 @@ bash scripts/init-cockpit.sh ~/my-agent-cockpit
 ## 隐私边界
 
 公开版只保留通用方法，不保留真实项目背景。使用时请把示例路径、项目名、知识库台账和工作区约定替换成你自己的版本。任何涉及真实用户数据、商业数据、账号凭证、公司内部信息的内容，都应该留在你的私有工作区里，不要进入 public 仓。
+
+## 许可证
+
+Agent Cockpit 采用 [MIT License](LICENSE)。

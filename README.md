@@ -76,3 +76,7 @@ The first public-preview release notes are in `docs/release-v0.1.0-public-previe
 ## Privacy Boundary
 
 This repository is a sanitized methodology skeleton. Replace example paths, registries, project names, and workspace conventions with your own private versions before use. Real user data, business data, account credentials, and internal company information should stay in your private workspace and should not enter a public repository.
+
+## License
+
+Agent Cockpit is released under the [MIT License](LICENSE).
