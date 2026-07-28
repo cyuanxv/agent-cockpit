@@ -18,6 +18,12 @@ SENSITIVE_PATTERNS = {
     "aws-access-key": re.compile(r"\bAKIA[0-9A-Z]{12,}\b"),
     "private-key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 }
+PACKAGE_VERSION = re.compile(r'^__version__\s*=\s*"([^"]+)"$', re.MULTILINE)
+PROJECT_SECTION = re.compile(
+    r"^\[project\]\s*$.*?(?=^\[|\Z)",
+    re.MULTILINE | re.DOTALL,
+)
+PROJECT_VERSION = re.compile(r'^version\s*=\s*"([^"]+)"$', re.MULTILINE)
 
 
 def repository_files(root: Path) -> list[Path]:
@@ -134,11 +140,51 @@ def check_repository_hygiene(root: Path, files: list[Path]) -> list[str]:
     return issues
 
 
+def check_version_consistency(root: Path) -> list[str]:
+    paths = {
+        "VERSION": root / "VERSION",
+        "package": root / "src" / "agent_cockpit" / "__init__.py",
+        "project": root / "pyproject.toml",
+    }
+    if not any(path.exists() for path in paths.values()):
+        return []
+    missing = [name for name, path in paths.items() if not path.is_file()]
+    if missing:
+        return ["version: missing " + ", ".join(missing)]
+
+    version = paths["VERSION"].read_text(encoding="utf-8").strip()
+    package_match = PACKAGE_VERSION.search(
+        paths["package"].read_text(encoding="utf-8")
+    )
+    project_text = paths["project"].read_text(encoding="utf-8")
+    project_section = PROJECT_SECTION.search(project_text)
+    project_match = (
+        PROJECT_VERSION.search(project_section.group(0))
+        if project_section
+        else None
+    )
+    issues: list[str] = []
+    if not package_match:
+        issues.append("version: package __version__ is missing")
+    elif package_match.group(1) != version:
+        issues.append(
+            f"version: VERSION={version} package={package_match.group(1)}"
+        )
+    if not project_match:
+        issues.append("version: project version is missing")
+    elif project_match.group(1) != version:
+        issues.append(
+            f"version: VERSION={version} project={project_match.group(1)}"
+        )
+    return issues
+
+
 def run_checks(root: Path, files: list[Path]) -> list[str]:
     return [
         *check_frontmatter(root, files),
         *check_markdown_links(root, files),
         *check_repository_hygiene(root, files),
+        *check_version_consistency(root),
     ]
 
 

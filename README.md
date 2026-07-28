@@ -35,16 +35,34 @@ In short: your runtime makes the model use tools; Agent Cockpit makes the work b
 - Chinese readers can start from `README.zh.md`.
 - Documents that have been genuinely translated use `.en.md` / `.zh.md` suffixes. Do not duplicate the same text as a fake translation; historical documents that still need translation keep their original filenames.
 
-## 10-Minute Start
+## v0.3 CLI Preview
 
-1. Fork or copy this repository as a private workspace template.
-2. Run the initializer for your agent runtime; it creates a root entrypoint, active configuration, and the default `clarify-question` Skill.
-3. Edit the generated `user-profile.md`.
-4. Pick one profile to try first, such as `profiles/research.md` or `profiles/handoff.md`.
-5. Create a task folder with at least `facts.md`, `brief.md`, and `ledger.md`.
-6. Fill `method/readiness.md` before execution.
-7. Track OPEN / CLOSED / BLOCKED work in `method/loop-ledger.md` format.
-8. Close the task against `method/completion-gates.md`.
+The `main` branch now includes an installable v0.3.0 alpha CLI. It has not been
+published to PyPI and there is no v0.3.0 Release yet. It requires Python 3.10+
+and Git, and supports macOS, Linux, and WSL:
+
+```bash
+pipx install git+https://github.com/cyuanxv/agent-cockpit.git
+# or
+uv tool install git+https://github.com/cyuanxv/agent-cockpit.git
+```
+
+Install from a local clone:
+
+```bash
+python3 -m pip install .
+```
+
+Create a minimal private workspace and check it:
+
+```bash
+cockpit init --runtime codex ~/my-agent-cockpit
+cockpit --root ~/my-agent-cockpit doctor
+```
+
+`init` never overwrites existing files and performs no partial write when it
+finds a conflict. Edit `user-profile.md` and `.cockpit/config.json` before the
+first task.
 
 ## Private Directories
 
@@ -67,36 +85,32 @@ If you do not know how to write a user profile, start with `method/user-profile-
 
 After initialization, customize the generated `repo-config/profile-sources.md` and `repo-config/clarification-policy.md`. Every Cockpit policy is configurable, but lowering a safety level requires a specific acknowledgement and visible warning, and can never override runtime or repository hard gates.
 
-## Init Script
-
-Choose a runtime with `--runtime`. The initializer creates the root file that
-runtime reads, writes active profile and clarification configuration, and
-installs `clarify-question` by default:
+## Task Worktree Lifecycle
 
 ```bash
-bash scripts/init-cockpit.sh --runtime codex ~/my-agent-cockpit
+cockpit --root ~/my-agent-cockpit repos
+cockpit --root ~/my-agent-cockpit start my-task --no-fetch
+cockpit --root ~/my-agent-cockpit status my-task
+cockpit --root ~/my-agent-cockpit prepare my-task \
+  --repo workspace --path path/to/file --message "Describe the change"
+cockpit --root ~/my-agent-cockpit finish my-task --dry-run
 ```
 
-Supported runtimes are `codex`, `claude`, `gemini`, `kimi`, and `generic`.
-Choose another public Skill explicitly, disable Skill installation, or preview
-the operation without writing:
+`finish` integrates only after explicit authorization and the configured
+confirmation phrase. Cleanup is a separate gate: first run
+`cleanup <task-id> --dry-run`, then explicitly pass `--confirm cleanup`. It
+refuses dirty, review-pending, repair-pending, or unintegrated tasks.
+
+Preview migration from `repo-config/git-repo-policies.json` without writing:
 
 ```bash
-bash scripts/init-cockpit.sh --runtime claude --skill kimi-code-video ~/my-agent-cockpit
-bash scripts/init-cockpit.sh --runtime generic --no-skills ~/my-agent-cockpit
-bash scripts/init-cockpit.sh --runtime codex --dry-run ~/my-agent-cockpit
+cockpit --root ~/my-agent-cockpit migrate --dry-run
+cockpit --root ~/my-agent-cockpit migrate --confirm migrate
 ```
 
-The script never overwrites an existing file. Identical files are unchanged;
-different files are reported as conflicts and return exit code 3.
-`--dry-run` does not create the target directory.
-
-## Experimental Worktree Script
-
-`skills/manage-task-workspaces/` is an experimental/frozen v0.1 example, not
-the installable v0.2 CLI. Do not build long-lived automation around its
-repository-local path. Installation, configuration, migration, and diagnostics
-are planned for v0.3.0.
+The repository-local `scripts/init-cockpit.sh` remains available for copying the
+full methodology template and public Skills. The new `cockpit init` creates a
+minimal runnable workspace.
 
 ## Why Agent Cockpit
 

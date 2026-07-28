@@ -61,13 +61,16 @@ class TaskWorkspaceIntegrationTest(unittest.TestCase):
         git(repo, "config", "user.email", "cockpit-test@example.invalid")
         if root_repo:
             (repo / ".gitignore").write_text(
-                ".worktrees/\n.cockpit-runs/\nnested/kb/\nnested/bad/\n",
+                ".worktrees/\n.cockpit-runs/\nnested/kb/\nnested/bad/\n"
+                "external/\nconflict/\n",
                 encoding="utf-8",
             )
             (repo / "conflict").mkdir()
             (repo / "conflict" / "marker.txt").write_text("tracked\n", encoding="utf-8")
         (repo / "README.md").write_text(f"# {repo.name}\n", encoding="utf-8")
-        git(repo, "add", "README.md", *(".gitignore", "conflict/marker.txt") if root_repo else ())
+        git(repo, "add", "README.md", *(".gitignore",) if root_repo else ())
+        if root_repo:
+            git(repo, "add", "-f", "conflict/marker.txt")
         git(repo, "commit", "-m", "初始化测试仓库")
         run(["git", "init", "--bare", str(remote)])
         git(repo, "remote", "add", "origin", str(remote))
@@ -187,7 +190,15 @@ class TaskWorkspaceIntegrationTest(unittest.TestCase):
         payload = json.loads(inspected.stdout)
         self.assertEqual({item["ahead"] for item in payload["inspection"]}, {1})
 
-        self.cli("cleanup", "multi-one")
+        refused = self.cli("cleanup", "multi-one", "--dry-run", check=False)
+        self.assertEqual(refused.returncode, 2)
+        self.assertIn("unintegrated commits", refused.stderr)
+        for repo in (self.root, self.kb):
+            git(repo, "merge", "--ff-only", "task/multi-one")
+            git(repo, "push", "origin", "main")
+        preview = self.cli("cleanup", "multi-one", "--dry-run")
+        self.assertIn('"branches_preserved": true', preview.stdout)
+        self.cli("cleanup", "multi-one", "--confirm", "cleanup")
         self.assertFalse(workspace.exists())
         self.assertEqual(
             git(self.root, "show-ref", "--verify", "refs/heads/task/multi-one").returncode,
@@ -198,7 +209,7 @@ class TaskWorkspaceIntegrationTest(unittest.TestCase):
             0,
         )
 
-    def test_prepare_rejects_non_chinese_sensitive_and_dirty_cleanup(self) -> None:
+    def test_prepare_accepts_any_language_and_rejects_sensitive_content(self) -> None:
         self.cli("start", "guard-one")
         workspace = Path(self.state("guard-one")["workspace"])
         (workspace / "normal.txt").write_text("normal\n", encoding="utf-8")
@@ -231,7 +242,7 @@ class TaskWorkspaceIntegrationTest(unittest.TestCase):
             check=False,
         )
         self.assertEqual(english.returncode, 2)
-        self.assertIn("必须包含中文", english.stderr)
+        self.assertIn("凭据形状", english.stderr)
         sensitive = self.cli(
             "prepare",
             "guard-one",
@@ -252,7 +263,7 @@ class TaskWorkspaceIntegrationTest(unittest.TestCase):
         self.assertIn("dirty Worktree", refused.stderr)
         (workspace / "credentials.json").unlink()
         (workspace / "normal.txt").unlink()
-        self.cli("cleanup", "guard-one")
+        self.cli("cleanup", "guard-one", "--confirm", "cleanup")
 
     def test_repair_restores_deleted_worktree(self) -> None:
         self.cli("start", "repair-one")
@@ -264,7 +275,7 @@ class TaskWorkspaceIntegrationTest(unittest.TestCase):
         restored = self.cli("repair", "repair-one", "--restore-worktrees")
         self.assertIn("已恢复", restored.stdout)
         self.assertTrue(workspace.exists())
-        self.cli("cleanup", "repair-one")
+        self.cli("cleanup", "repair-one", "--confirm", "cleanup")
 
     def test_finish_requires_confirmation_and_fast_forwards_remote(self) -> None:
         self.cli("start", "finish-one")
@@ -299,12 +310,13 @@ class TaskWorkspaceIntegrationTest(unittest.TestCase):
             '{"task_id":"old-task","pid":99999999}\n',
             encoding="utf-8",
         )
-        self.cli("finish", "finish-one", "--confirm", "完成并合并")
+        self.cli("finish", "finish-one", "--confirm", "integrate")
         self.assertEqual(
             run(["git", "--git-dir", str(self.root_remote), "rev-parse", "main"]).stdout.strip(),
             task_head,
         )
-        self.cli("cleanup", "finish-one")
+        git(self.root, "fetch", "origin", "main")
+        self.cli("cleanup", "finish-one", "--confirm", "cleanup")
 
     def test_partial_start_records_recovery_and_preserves_created_root(self) -> None:
         self._write_policy(include_bad=True)
@@ -316,15 +328,14 @@ class TaskWorkspaceIntegrationTest(unittest.TestCase):
         self.assertTrue(workspace.exists())
         self.assertEqual(state["repositories"][1]["worktree_path"], "")
         self.cli("abort", "partial-one")
-        self.cli("cleanup", "partial-one")
+        self.cli("cleanup", "partial-one", "--confirm", "cleanup")
         self.assertFalse(workspace.exists())
 
     def test_launch_prints_all_runtime_commands_without_starting_clients(self) -> None:
         self.cli("start", "launch-one")
         workspace = Path(self.state("launch-one")["workspace"])
         expected = {
-            "codex-app": f"codex app {workspace}",
-            "codex": f"codex -C {workspace}",
+            "codex": f"cd {workspace} && codex -C {workspace}",
             "claude": f"cd {workspace} && claude",
             "gemini": f"cd {workspace} && gemini",
             "kimi": f"cd {workspace} && kimi",
@@ -333,7 +344,7 @@ class TaskWorkspaceIntegrationTest(unittest.TestCase):
             result = self.cli("launch", "launch-one", "--runtime", runtime)
             self.assertIn(snippet, result.stdout)
             self.assertIn("仅打印命令", result.stdout)
-        self.cli("cleanup", "launch-one")
+        self.cli("cleanup", "launch-one", "--confirm", "cleanup")
 
     def test_pull_request_policy_pushes_branch_and_records_draft_pr(self) -> None:
         self._write_policy(root_integration="pull_request")
@@ -370,7 +381,7 @@ exit 0
             "--message",
             "新增草稿请求测试",
         )
-        self.cli("finish", "pr-one", "--confirm", "完成并合并", env=env)
+        self.cli("finish", "pr-one", "--confirm", "integrate", env=env)
         state = self.state("pr-one")
         self.assertEqual(state["status"], "waiting")
         self.assertEqual(state["repositories"][0]["phase"], "waiting_review")
@@ -389,7 +400,9 @@ exit 0
             ]
         )
         self.assertIn("refs/heads/task/pr-one", remote_branch.stdout)
-        self.cli("cleanup", "pr-one")
+        cleanup = self.cli("cleanup", "pr-one", "--dry-run", check=False)
+        self.assertEqual(cleanup.returncode, 2)
+        self.assertIn("review", cleanup.stderr)
 
     def test_finish_refreshes_policy_and_stops_at_new_manual_gate(self) -> None:
         self.cli("start", "policy-one")
@@ -411,14 +424,145 @@ exit 0
         self._write_policy(root_integration="manual")
         plan = self.cli("finish", "policy-one", "--dry-run")
         self.assertIn('"action": "manual"', plan.stdout)
-        self.cli("finish", "policy-one", "--confirm", "完成并合并")
+        self.cli("finish", "policy-one", "--confirm", "integrate")
         state = self.state("policy-one")
         self.assertEqual(state["repositories"][0]["phase"], "manual_required")
         self.assertEqual(
             run(["git", "--git-dir", str(self.root_remote), "rev-parse", "main"]).stdout.strip(),
             remote_before,
         )
-        self.cli("cleanup", "policy-one")
+        cleanup = self.cli("cleanup", "policy-one", "--dry-run", check=False)
+        self.assertEqual(cleanup.returncode, 2)
+        self.assertIn("manual integration", cleanup.stderr)
+
+    def test_repair_reconciles_waiting_review_after_branch_is_integrated(self) -> None:
+        self._write_policy(root_integration="pull_request")
+        fake_bin = self.temp / "fake-reconcile-bin"
+        fake_bin.mkdir()
+        fake_gh = fake_bin / "gh"
+        fake_gh.write_text(
+            """#!/usr/bin/env bash
+if [[ "$1 $2" == "pr view" ]]; then
+  exit 1
+fi
+if [[ "$1 $2" == "pr create" ]]; then
+  echo "https://example.invalid/pull/2"
+  exit 0
+fi
+exit 0
+""",
+            encoding="utf-8",
+        )
+        fake_gh.chmod(0o755)
+        env = dict(os.environ)
+        env["PATH"] = f"{fake_bin}:{env['PATH']}"
+
+        self.cli("start", "reconcile-one")
+        workspace = Path(self.state("reconcile-one")["workspace"])
+        (workspace / "reconciled.txt").write_text("done\n", encoding="utf-8")
+        self.cli(
+            "prepare",
+            "reconcile-one",
+            "--repo",
+            "cockpit",
+            "--path",
+            "reconciled.txt",
+            "--message",
+            "Add reconciliation fixture",
+        )
+        self.cli(
+            "finish",
+            "reconcile-one",
+            "--confirm",
+            "integrate",
+            env=env,
+        )
+        self.assertEqual(
+            self.state("reconcile-one")["repositories"][0]["phase"],
+            "waiting_review",
+        )
+
+        git(self.root, "merge", "--ff-only", "task/reconcile-one")
+        git(self.root, "push", "origin", "main")
+        git(self.root, "fetch", "origin", "main")
+        repaired = self.cli(
+            "repair",
+            "reconcile-one",
+            "--reconcile-integrated",
+        )
+        self.assertIn("reconciled: cockpit", repaired.stdout)
+        state = self.state("reconcile-one")
+        self.assertEqual(state["status"], "finished")
+        self.assertEqual(state["repositories"][0]["phase"], "complete")
+        self.cli("cleanup", "reconcile-one", "--confirm", "cleanup")
+
+    def test_custom_confirmation_and_commit_message_policy(self) -> None:
+        policy = json.loads(self.policy.read_text(encoding="utf-8"))
+        policy["finish_confirmation"] = "ship-it"
+        policy["commit_message_pattern"] = r"^feat:"
+        self.policy.write_text(json.dumps(policy), encoding="utf-8")
+        self.cli("start", "custom-policy")
+        workspace = Path(self.state("custom-policy")["workspace"])
+        (workspace / "custom.txt").write_text("custom\n", encoding="utf-8")
+
+        denied_message = self.cli(
+            "prepare",
+            "custom-policy",
+            "--repo",
+            "cockpit",
+            "--path",
+            "custom.txt",
+            "--message",
+            "not allowed",
+            check=False,
+        )
+        self.assertEqual(denied_message.returncode, 2)
+        self.assertIn("commit_message_pattern", denied_message.stderr)
+        self.cli(
+            "prepare",
+            "custom-policy",
+            "--repo",
+            "cockpit",
+            "--path",
+            "custom.txt",
+            "--message",
+            "feat: add custom policy fixture",
+        )
+
+        wrong_phrase = self.cli(
+            "finish",
+            "custom-policy",
+            "--confirm",
+            "integrate",
+            check=False,
+        )
+        self.assertEqual(wrong_phrase.returncode, 2)
+        self.assertIn("--confirm ship-it", wrong_phrase.stderr)
+        self.cli("finish", "custom-policy", "--confirm", "ship-it")
+        git(self.root, "fetch", "origin", "main")
+        self.cli("cleanup", "custom-policy", "--confirm", "cleanup")
+
+    def test_external_repository_can_be_mounted_explicitly(self) -> None:
+        external = self.temp / "external"
+        external_remote = self.temp / "external.git"
+        self._make_repo(external, external_remote)
+        policy = json.loads(self.policy.read_text(encoding="utf-8"))
+        policy["repositories"]["external"] = {
+            "path": str(external.resolve()),
+            "external": True,
+            "mount_path": "external",
+            "base_branch": "main",
+            "base_ref": "origin/main",
+            "remote": "origin",
+            "integration": "manual",
+            "auto_merge": False,
+        }
+        self.policy.write_text(json.dumps(policy), encoding="utf-8")
+
+        self.cli("start", "external-one", "--repo", "external")
+        workspace = Path(self.state("external-one")["workspace"])
+        self.assertTrue((workspace / "external" / ".git").is_file())
+        self.cli("cleanup", "external-one", "--confirm", "cleanup")
 
 
 if __name__ == "__main__":

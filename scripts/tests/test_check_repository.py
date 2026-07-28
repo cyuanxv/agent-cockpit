@@ -77,6 +77,25 @@ class CheckRepositoryTests(unittest.TestCase):
             self.assertTrue(any("local-user-path" in issue for issue in issues))
             self.assertTrue(any("generated-file" in issue for issue in issues))
 
+    def test_version_mismatch_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            package = root / "src" / "agent_cockpit"
+            package.mkdir(parents=True)
+            (root / "VERSION").write_text("0.3.0\n", encoding="utf-8")
+            (package / "__init__.py").write_text(
+                '__version__ = "0.3.0"\n',
+                encoding="utf-8",
+            )
+            (root / "pyproject.toml").write_text(
+                '[project]\nname = "agent-cockpit"\nversion = "9.9.9"\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                CHECKS.check_version_consistency(root),
+                ["version: VERSION=0.3.0 project=9.9.9"],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
