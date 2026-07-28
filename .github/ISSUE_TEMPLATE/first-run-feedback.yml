@@ -1,0 +1,65 @@
+name: First-run feedback
+description: Report what happened while initializing Agent Cockpit for the first time.
+title: "[First run] "
+labels:
+  - first-run
+body:
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Runtime
+      options:
+        - Codex
+        - Claude Code
+        - Gemini
+        - Kimi
+        - Generic or other
+    validations:
+      required: true
+  - type: dropdown
+    id: operating-system
+    attributes:
+      label: Operating system
+      options:
+        - macOS
+        - Linux
+        - Windows with WSL
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: experience
+    attributes:
+      label: Command-line experience
+      options:
+        - New to command-line tools
+        - Comfortable with basic commands
+        - Developer or advanced user
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command used
+      description: Remove usernames, private paths, tokens, and project names first.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened?
+      description: Include the exit code and sanitized output when possible.
+    validations:
+      required: true
+  - type: textarea
+    id: confusion
+    attributes:
+      label: What was confusing or missing?
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed credentials, private paths, personal data, and non-public project names.
+          required: true

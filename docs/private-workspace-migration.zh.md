@@ -9,10 +9,23 @@
 在 public 仓里运行：
 
 ```bash
-bash scripts/init-cockpit.sh ~/my-agent-cockpit
+bash scripts/init-cockpit.sh --runtime codex --dry-run ~/my-agent-cockpit
+bash scripts/init-cockpit.sh --runtime codex ~/my-agent-cockpit
 ```
 
-脚本会把 method、profiles、adapters、examples 和起步私有文件复制到目标目录。默认不会覆盖已有文件。
+可选 `codex`、`claude`、`gemini`、`kimi` 或 `generic`。初始化器会生成对应
+根入口、生效的画像/澄清配置、起步私有文件和默认 `clarify-question` Skill。
+
+脚本绝不覆盖已有文件：内容相同记为 `unchanged`；内容不同保留原文件、记为
+`conflict`，最终返回状态码 3。`--dry-run` 不创建任何文件。
+
+## 从 v0.1 升级
+
+先把 v0.2 初始化到新目录。审阅新的根入口和 `repo-config/` 下的生效配置后，再
+逐项迁入私人画像、项目状态、任务历史和知识库链接。
+
+不要用整目录复制覆盖新目录。v0.2 的 conflict 清单就是迁移清单：逐个比较，
+保留仍需要的私人内容，再手动采用新版策略结构。
 
 ## 2. 写用户画像
 
@@ -72,10 +85,12 @@ mv kbs/personal-kb/gitignore.template kbs/personal-kb/.gitignore
 
 用 `repo-config/` 记录本地结构：
 
-- `kb-registry.example.md`：记录知识库和写入规则；
-- `projects-registry.example.md`：记录工作区知道的项目。
+- `kb-registry.md`：记录知识库和写入规则；
+- `projects-registry.md`：记录工作区知道的项目；
+- `profile-sources.md`：记录画像和 Markdown 记忆来源；
+- `clarification-policy.md`：记录本地澄清策略。
 
-等你真的要用时，再把 example 改成正式文件。
+初始化器会从安全示例生成这些正式文件名。
 
 ## 7. 增加日记录和决策记录
 
@@ -91,7 +106,8 @@ mv kbs/personal-kb/gitignore.template kbs/personal-kb/.gitignore
 
 ## 8. 接入 agent runtime
 
-用 `adapters/` 里的文件接入你偏好的客户端，例如 Codex、Claude Code、Gemini 或 Kimi Code。
+初始化器会按 runtime 生成 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md` 或
+`AGENT_INSTRUCTIONS.md`。审阅这个根入口和 `adapters/` 下对应的 runtime 路由。
 
 如果 runtime 的私有启动文件包含本机路径、内部项目名或账号信息，不要提交进 public 仓。
 
@@ -119,10 +135,11 @@ public 仓应该始终是干净模板。私人工作区可以有真实上下文�
 
 ## 最小迁移清单
 
-- [ ] 运行 `scripts/init-cockpit.sh`。
+- [ ] 运行 `scripts/init-cockpit.sh --runtime <runtime> --dry-run <target>`。
+- [ ] 去掉 `--dry-run` 后再次运行。
 - [ ] 编辑 `user-profile.md`。
-- [ ] 编辑 `project-state.md`。
+- [ ] 审阅 `repo-config/profile-sources.md` 和 `repo-config/clarification-policy.md`。
 - [ ] 把一个示例任务改成真实任务跑通。
 - [ ] 创建一个个人知识库。
-- [ ] 台账等真的有用时再正式启用。
+- [ ] 手动解决 conflict，不整目录覆盖。
 - [ ] 不把私人数据提交进 public 仓。

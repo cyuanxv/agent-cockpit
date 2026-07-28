@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Check repository structure and content
+        run: python3 scripts/check_repository.py
+
+      - name: Run tests
+        run: >-
+          python3 -m unittest
+          scripts.tests.test_check_repository
+          scripts.tests.test_init_cockpit
+          skills.manage-task-workspaces.tests.test_task_workspace
+
+      - name: Check shell syntax
+        run: find scripts skills -type f -name '*.sh' -exec bash -n {} +
