@@ -9,6 +9,7 @@ In short: your runtime makes the model use tools; Agent Cockpit makes the work b
 - You often ask coding agents or research agents to do research, planning, demos, scripts, or handoff documents.
 - You want each task to have facts, a brief, a ledger, and a deliverable.
 - You want explicit gates for risky actions such as publishing, deleting data, external messages, and batch commits.
+- You want each task to use the latest profile and Markdown memory to decide whether to execute, state an assumption, clarify, or wait for authorization.
 - You want repeated work to become profiles, skills, and reusable methods.
 
 ## Not A Good Fit
@@ -19,7 +20,7 @@ In short: your runtime makes the model use tools; Agent Cockpit makes the work b
 
 ## What Is Included
 
-- `method/`: working rules, readiness checks, completion gates, task ledgers, recovery, and workspace isolation.
+- `method/`: dynamic task profiles, four-level clarification policy, working rules, readiness checks, completion gates, task ledgers, recovery, and workspace isolation.
 - `profiles/`: task templates for research, proposals, demos, toolmaking, and handoff.
 - `skills/`: reusable local skills that are generic enough to publish.
 - `adapters/`: runtime routing notes for using the same method across agent clients.
@@ -53,6 +54,17 @@ See `docs/private-workspace-migration.en.md` for the full migration path. Chines
 
 If you do not know how to write a user profile, start with `method/user-profile-quickstart.md`. The recommended workflow is to ask several agents you already use to summarize your collaboration style, then manually remove private details, merge duplicates, and keep only stable preferences and safety boundaries.
 
+## Profile-Aware Clarification
+
+`method/profile-context.md` tells an agent how to build a temporary task profile from the current base profile, user-selected Markdown files or directories, and the current conversation. `method/clarification-policy.md` then makes one of four decisions:
+
+1. Execute directly when the request is clear and low risk.
+2. State a reversible assumption and continue.
+3. Ask 1-3 questions when a hidden choice would materially change the result.
+4. Stop for explicit authorization before external writes, publication, deletion, payment, permission changes, private-data handling, or irreversible actions.
+
+After initialization, customize `examples/repo-config/profile-sources.example.md` and `examples/repo-config/clarification-policy.example.md` in your private workspace. Every Cockpit policy is configurable, but lowering a safety level requires a specific acknowledgement and visible warning, and can never override runtime or repository hard gates.
+
 ## Init Script
 
 Use the init script to copy this public template into your own private workspace:
@@ -67,7 +79,7 @@ The script does not overwrite existing files by default. It copies templates and
 
 Read `docs/why-agent-cockpit.en.md` for the project rationale. Chinese version: `docs/why-agent-cockpit.zh.md`.
 
-For a more publication-ready explanation, see `docs/launch-article.en.md`. Chinese version: `docs/launch-article.zh.md`.
+For a publication-ready overview, read `docs/launch-article.en.md`. Chinese version: `docs/launch-article.zh.md`.
 
 ## Release Notes
 

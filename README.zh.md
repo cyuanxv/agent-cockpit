@@ -9,6 +9,7 @@ Agent Cockpit 是一套模型无关、Markdown 优先的个人 agent 工作控�
 - 经常让 coding agent / research agent 做调研、方案、demo、脚本、交接文档。
 - 希望每个任务都有明确的事实层、brief、ledger 和 deliverable。
 - 希望危险动作、外部发布、删除数据、批量提交等操作有显式授权门禁。
+- 希望 agent 每次任务都从最新画像和 Markdown 记忆判断：直接执行、声明假设、主动澄清，还是等待授权。
 - 希望把反复出现的工作沉淀成 profile、skill 和可复用方法。
 
 ## 不适合什么场景
@@ -19,7 +20,7 @@ Agent Cockpit 是一套模型无关、Markdown 优先的个人 agent 工作控�
 
 ## 目录说明
 
-- `method/`：稳定内核，包括工作纪律、准备度卡、完成门禁、闭环账本、恢复规则、任务工作区隔离等。
+- `method/`：稳定内核，包括动态任务画像、四级澄清策略、工作纪律、准备度卡、完成门禁、闭环账本、恢复规则和任务工作区隔离等。
 - `profiles/`：任务模板，包括调研、方案、demo、工具制作、澄清交接。
 - `skills/`：可公开的通用 skill 样例。
 - `adapters/`：不同 agent 客户端接入这套方法时的路由说明。
@@ -62,6 +63,17 @@ Agent Cockpit 是一套模型无关、Markdown 优先的个人 agent 工作控�
 ## 用户画像怎么来
 
 如果不知道怎么写用户画像，先看 `method/user-profile-quickstart.md`。推荐做法是：让你常用的几个 agent 各自总结一版“我如何协作”，再由你人工删掉隐私、合并重复项、确认哪些规则真的长期有效，最后落到自己的私有用户画像文件里。
+
+## 基于画像的主动澄清
+
+`method/profile-context.md` 定义 agent 如何在每个任务开始时，从基础画像、用户指定的 Markdown 文件或目录、当前对话中生成临时任务画像。`method/clarification-policy.md` 再用这份画像做四级判断：
+
+1. 信息足够且低风险：直接执行。
+2. 只缺可逆的小细节：声明关键假设后执行。
+3. 存在会改变方向的分叉或用户可能没意识到的隐藏条件：主动问 1-3 个问题。
+4. 涉及外部写入、公开发布、删除、付费、权限、私密数据或不可逆动作：等待明确授权。
+
+初始化后，把 `examples/repo-config/profile-sources.example.md` 和 `examples/repo-config/clarification-policy.example.md` 改成自己的私有配置。所有策略都可配置，但降低安全等级时必须逐条确认、显示警告，并且不能绕过 runtime 或仓库的硬门禁。
 
 ## 初始化脚本
 
