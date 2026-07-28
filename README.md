@@ -36,13 +36,13 @@ In short: your runtime makes the model use tools; Agent Cockpit makes the work b
 ## 10-Minute Start
 
 1. Fork or copy this repository as a private workspace template.
-2. Create a private user profile describing your collaboration preferences, risks, and common projects. You can use `method/user-profile-quickstart.md` to ask Claude Code, Codex, ChatGPT, Gemini, Gemini Code, Kimi Code, or other agents to draft it from their own interaction history.
-3. Pick one profile to try first, such as `profiles/research.md` or `profiles/handoff.md`.
-4. Create a task folder with at least `facts.md`, `brief.md`, and `ledger.md`.
-5. Fill `method/readiness.md` before execution.
-6. Track OPEN / CLOSED / BLOCKED work in `method/loop-ledger.md` format.
-7. Close the task against `method/completion-gates.md`.
-8. If the result is reusable, move the stable knowledge into your own knowledge base. See `method/kb-quickstart.md`.
+2. Run the initializer for your agent runtime; it creates a root entrypoint, active configuration, and the default `clarify-question` Skill.
+3. Edit the generated `user-profile.md`.
+4. Pick one profile to try first, such as `profiles/research.md` or `profiles/handoff.md`.
+5. Create a task folder with at least `facts.md`, `brief.md`, and `ledger.md`.
+6. Fill `method/readiness.md` before execution.
+7. Track OPEN / CLOSED / BLOCKED work in `method/loop-ledger.md` format.
+8. Close the task against `method/completion-gates.md`.
 
 ## Private Directories
 
@@ -63,17 +63,38 @@ If you do not know how to write a user profile, start with `method/user-profile-
 3. Ask 1-3 questions when a hidden choice would materially change the result.
 4. Stop for explicit authorization before external writes, publication, deletion, payment, permission changes, private-data handling, or irreversible actions.
 
-After initialization, customize `examples/repo-config/profile-sources.example.md` and `examples/repo-config/clarification-policy.example.md` in your private workspace. Every Cockpit policy is configurable, but lowering a safety level requires a specific acknowledgement and visible warning, and can never override runtime or repository hard gates.
+After initialization, customize the generated `repo-config/profile-sources.md` and `repo-config/clarification-policy.md`. Every Cockpit policy is configurable, but lowering a safety level requires a specific acknowledgement and visible warning, and can never override runtime or repository hard gates.
 
 ## Init Script
 
-Use the init script to copy this public template into your own private workspace:
+Choose a runtime with `--runtime`. The initializer creates the root file that
+runtime reads, writes active profile and clarification configuration, and
+installs `clarify-question` by default:
 
 ```bash
-bash scripts/init-cockpit.sh ~/my-agent-cockpit
+bash scripts/init-cockpit.sh --runtime codex ~/my-agent-cockpit
 ```
 
-The script does not overwrite existing files by default. It copies templates and examples only; it does not create real private data.
+Supported runtimes are `codex`, `claude`, `gemini`, `kimi`, and `generic`.
+Choose another public Skill explicitly, disable Skill installation, or preview
+the operation without writing:
+
+```bash
+bash scripts/init-cockpit.sh --runtime claude --skill kimi-code-video ~/my-agent-cockpit
+bash scripts/init-cockpit.sh --runtime generic --no-skills ~/my-agent-cockpit
+bash scripts/init-cockpit.sh --runtime codex --dry-run ~/my-agent-cockpit
+```
+
+The script never overwrites an existing file. Identical files are unchanged;
+different files are reported as conflicts and return exit code 3.
+`--dry-run` does not create the target directory.
+
+## Experimental Worktree Script
+
+`skills/manage-task-workspaces/` is an experimental/frozen v0.1 example, not
+the installable v0.2 CLI. Do not build long-lived automation around its
+repository-local path. Installation, configuration, migration, and diagnostics
+are planned for v0.3.0.
 
 ## Why Agent Cockpit
 

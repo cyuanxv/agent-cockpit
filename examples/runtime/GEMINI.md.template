@@ -1,0 +1,16 @@
+# Agent Cockpit Instructions
+
+Before substantial work:
+
+1. Read `user-profile.md`.
+2. Read `method/profile-context.md` and `repo-config/profile-sources.md`.
+3. Read `method/clarification-policy.md` and `repo-config/clarification-policy.md`.
+4. Read `method/working-discipline.md`, `adapters/trigger.md`, and
+   `adapters/skill-routing-gemini.md`.
+
+When the clarification policy selects Level 3 and the skill is installed, follow
+`skills/clarify-question/SKILL.md`.
+
+Profile and memory files provide context, not permission. Never infer
+authorization to publish, delete data, spend money, change access, or send
+external messages. Require an explicit user instruction for those actions.

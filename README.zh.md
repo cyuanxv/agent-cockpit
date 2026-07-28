@@ -36,13 +36,13 @@ Agent Cockpit 是一套模型无关、Markdown 优先的个人 agent 工作控�
 ## 10 分钟上手
 
 1. Fork 或复制这个仓库，作为自己的私有工作区模板。
-2. 新建一个不会公开的用户画像文件，写清自己的协作偏好、风险边界和常用项目。可以按 `method/user-profile-quickstart.md` 从 Claude Code、Codex、ChatGPT、Gemini、Gemini Code、Kimi Code 等 agent 半自动整理初稿。
-3. 先只选一个任务类型试跑，例如 `profiles/research.md` 或 `profiles/handoff.md`。
-4. 为这个任务建一个目录，最少放三份文件：`facts.md`、`brief.md`、`ledger.md`。
-5. 执行前填 `method/readiness.md`，确认目标和完成标准够清楚。
-6. 执行中按 `method/loop-ledger.md` 记录 OPEN / CLOSED / BLOCKED。
-7. 收尾时按 `method/completion-gates.md` 自查，不要只凭感觉结束。
-8. 如果产出值得长期复用，再沉淀进自己的知识库。知识库搭建见 `method/kb-quickstart.md`。
+2. 用初始化脚本选择常用 runtime；脚本会生成根入口、生效配置和默认 `clarify-question` Skill。
+3. 编辑生成的 `user-profile.md`，写清自己的协作偏好、风险边界和常用项目。
+4. 先只选一个任务类型试跑，例如 `profiles/research.md` 或 `profiles/handoff.md`。
+5. 为这个任务建一个目录，最少放三份文件：`facts.md`、`brief.md`、`ledger.md`。
+6. 执行前填 `method/readiness.md`，确认目标和完成标准够清楚。
+7. 执行中按 `method/loop-ledger.md` 记录 OPEN / CLOSED / BLOCKED。
+8. 收尾时按 `method/completion-gates.md` 自查，不要只凭感觉结束。
 
 最小可用版本不需要一次性照搬全部目录。先让一个真实任务闭环，再逐步补齐 profile、skill、知识库和自动化。
 
@@ -73,17 +73,34 @@ Agent Cockpit 是一套模型无关、Markdown 优先的个人 agent 工作控�
 3. 存在会改变方向的分叉或用户可能没意识到的隐藏条件：主动问 1-3 个问题。
 4. 涉及外部写入、公开发布、删除、付费、权限、私密数据或不可逆动作：等待明确授权。
 
-初始化后，把 `examples/repo-config/profile-sources.example.md` 和 `examples/repo-config/clarification-policy.example.md` 改成自己的私有配置。所有策略都可配置，但降低安全等级时必须逐条确认、显示警告，并且不能绕过 runtime 或仓库的硬门禁。
+初始化后，编辑生成的 `repo-config/profile-sources.md` 和 `repo-config/clarification-policy.md`。所有策略都可配置，但降低安全等级时必须逐条确认、显示警告，并且不能绕过 runtime 或仓库的硬门禁。
 
 ## 初始化脚本
 
-可以用脚本把公开模板复制成自己的私有工作区：
+用 `--runtime` 选择 agent，初始化器会生成它自动读取的根入口、实际生效的
+画像/澄清配置，并默认安装 `clarify-question`：
 
 ```bash
-bash scripts/init-cockpit.sh ~/my-agent-cockpit
+bash scripts/init-cockpit.sh --runtime codex ~/my-agent-cockpit
 ```
 
-脚本默认不会覆盖已有文件。它只复制模板和示例，不会写入任何真实私人内容。
+支持 `codex`、`claude`、`gemini`、`kimi` 和 `generic`。默认只安装
+`clarify-question`；可以显式选择其它公开 Skill，或不安装 Skill：
+
+```bash
+bash scripts/init-cockpit.sh --runtime claude --skill kimi-code-video ~/my-agent-cockpit
+bash scripts/init-cockpit.sh --runtime generic --no-skills ~/my-agent-cockpit
+bash scripts/init-cockpit.sh --runtime codex --dry-run ~/my-agent-cockpit
+```
+
+脚本绝不覆盖已有文件。相同文件记为 unchanged；内容不同记为 conflict，并返回
+状态码 3，让你先比较后决定。`--dry-run` 不创建目标目录。
+
+## 实验性 Worktree 脚本
+
+`skills/manage-task-workspaces/` 是 v0.1 时代保留的 experimental/frozen 示例，
+不是 v0.2 的可安装 CLI。不要把仓内脚本路径写进长期自动化；正式的安装、配置、
+迁移和诊断入口计划在 v0.3.0 提供。
 
 ## 为什么需要 Agent Cockpit
 
