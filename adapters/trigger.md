@@ -1,14 +1,31 @@
 ---
 type: adapter
 title: Trigger Router
-description: Public-safe routing rules for choosing an Agent Cockpit workflow.
+description: Load a fresh task profile, choose a clarification level, then route substantial work to the right Agent Cockpit profile.
 ---
 
 # Trigger Router
 
-Use this router before starting any substantial task.
+Use this router for every input. Keep the first pass lightweight so a one-off
+answer or casual conversation does not become unnecessary process.
 
-## Quick Decision
+## Step 0: Profile And Clarification
+
+1. Load the task profile using `method/profile-context.md`.
+2. Evaluate risk, user-owned choices, request completeness, and concrete hidden
+   choices under `method/clarification-policy.md`.
+3. Apply the highest matching level:
+   - Level 1: execute directly.
+   - Level 2: state the key reversible assumption, then execute.
+   - Level 3: explain the material fork and use
+     `skills/clarify-question/SKILL.md` to ask 1-3 questions.
+   - Level 4: stop the side effect and request explicit authorization.
+4. Only after this judgment, choose a task profile.
+
+Loading a profile does not authorize an action. A preference from memory cannot
+override runtime permissions, tool confirmations, or repository policy.
+
+## Task Routes
 
 - One-off answer or casual chat: answer normally.
 - Research: use `profiles/research.md`.
@@ -17,15 +34,30 @@ Use this router before starting any substantial task.
 - Workflow, script, agent, or skill: use `profiles/toolmaking.md`.
 - Vague question that should become a handoff: use `profiles/handoff.md` and `skills/clarify-question/SKILL.md`.
 
-## Clarify First
+The route describes how to organize the work; it does not decide whether an
+external action is allowed. A Level 4 gate applies to every route, including a
+one-off answer.
 
-If the request lacks two or more of these, clarify before executing:
+## Lightweight Completeness Check
 
-- real goal,
-- scope boundary,
-- output shape,
-- success criteria.
+Check the real goal, scope, output shape, and success criteria. Do not count
+missing fields mechanically:
 
-## Privacy Rule
+- If the gap is reversible and low impact, use Level 2.
+- If the gap creates a user-owned fork that changes the result, use Level 3.
+- If the request is clear enough and low risk, use Level 1.
 
-Sensitive subject matter does not mean "do not record." It means record carefully in a private workspace and do not publish private task files.
+## Substantial Work
+
+For a routed task:
+
+1. Preserve source facts before interpretation.
+2. Compile a brief and acceptance criteria.
+3. Use an isolated workspace before changing files.
+4. Track OPEN / CLOSED / BLOCKED work.
+5. Verify against completion gates before closing.
+
+## Privacy
+
+Keep real profiles, memory, task history, and private data in the private
+workspace. Public examples should contain only generic paths and synthetic data.

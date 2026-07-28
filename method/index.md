@@ -6,6 +6,8 @@ description: Public-safe index of Agent Cockpit methods.
 
 # Method Index
 
+- [profile-context.md](/method/profile-context.md): build a fresh, source-aware task profile from private Markdown.
+- [clarification-policy.md](/method/clarification-policy.md): choose direct execution, an explicit assumption, proactive clarification, or an authorization gate.
 - [working-discipline.md](/method/working-discipline.md): collaboration and safety rules.
 - [readiness.md](/method/readiness.md): decide whether a task is ready to execute.
 - [facts-then-compile.md](/method/facts-then-compile.md): turn raw context into a brief.

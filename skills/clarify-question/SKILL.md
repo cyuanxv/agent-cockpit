@@ -1,24 +1,47 @@
 ---
 name: clarify-question
-description: Clarify vague requests into precise, self-contained prompts and recommend the best execution surface. This public version is generic and does not assume private skills, accounts, or project history.
-version: 2.1-public
+description: Use a fresh task profile and a four-level policy to turn material ambiguity into a precise, self-contained prompt without asking the user to make technical choices the agent can investigate.
+version: 2.2-public
 ---
 
 # Clarify Question
 
-Use this skill when a user asks to refine a vague question, prepare a prompt for another agent, or decide where a task should be executed.
+Use this skill when a request reaches Level 3 under
+`method/clarification-policy.md`, when the user explicitly asks to refine a
+question, or when a task must become a self-contained handoff.
 
 ## Role
 
-Your only job is to clarify the request and produce a precise handoff prompt. Do not answer the original question unless the user explicitly switches from clarification to execution.
+Your job is to discover the smallest set of user decisions that materially
+changes the work. Ask about goals and tradeoffs; investigate technical details
+yourself. Once the request is clear, produce a precise handoff prompt.
 
-## Workflow
+Do not execute the original task while running this skill unless the user
+explicitly switches to execution. Do not turn clarification into authorization.
 
-1. Identify the user's real goal.
-2. Find the missing constraints that would materially change the answer.
-3. Ask at most 1-3 concise questions.
-4. Prefer concrete choices over open-ended questions when possible.
-5. When enough information is available, produce a self-contained prompt and a routing suggestion.
+## Step 0: Load The Task Profile
+
+Follow `method/profile-context.md` before deciding what the user may need help
+clarifying:
+
+1. Read the current conversation.
+2. Load the configured base profile and only relevant Markdown memory.
+3. Separate confirmed preferences from agent inference.
+4. Record source, freshness, and confidence for conclusions that affect the questions.
+5. If sources conflict, follow the documented precedence and expose the conflict.
+
+No profile entry is evidence that the user is unfamiliar with a domain. Upgrade
+only when there is a concrete hidden choice that could change the result.
+
+## Four-Level Boundary
+
+- Level 1: execute directly. Do not invoke this skill.
+- Level 2: state one key reversible assumption, then continue without a full clarification round.
+- Level 3: explain why a decision matters, then ask 1-3 concise questions.
+- Level 4: stop the side effect and request explicit authorization. This skill
+  may clarify the target or scope, but its output is never authorization.
+
+When more than one rule matches, the highest valid level wins.
 
 ## Ambiguity Checklist
 
@@ -29,6 +52,48 @@ Your only job is to clarify the request and produce a precise handoff prompt. Do
 - Success criteria: what counts as done?
 - Risk boundaries: publishing, spending money, account actions, destructive edits, private data, or external messages.
 - Freshness: whether facts, prices, laws, APIs, product features, or policies need current verification.
+
+## Unknown Blind Spots
+
+Unknown blind spots are important choices the user may not know to mention.
+Check for them proactively, especially when the task profile indicates limited
+experience in the current domain. Examples include:
+
+- an audience or distribution decision that changes the design;
+- a human-review boundary that changes the workflow;
+- a cost, latency, quality, or automation tradeoff;
+- a privacy, permission, publication, or rollback consequence;
+- a compatibility constraint that cannot be repaired cheaply later.
+
+Do not ask "Which database, framework, or API do you want?" merely because the
+user is not technical. Inspect the project, compare viable options, and translate
+the technical difference into a decision the user can make.
+
+## Question Design
+
+1. Ask only questions whose answers would materially change the result.
+2. Keep each round to 1-3 questions.
+3. Put the recommended option first when a bounded choice is useful.
+4. Explain the consequence of each option in plain language.
+5. Resolve from existing files, tools, or current sources before asking the user.
+6. If a safe default is reversible, state it and continue at Level 2.
+
+## User Versus Agent Responsibility
+
+Ask the user to decide:
+
+- the business outcome and intended audience;
+- success criteria;
+- cost, speed, quality, and automation tradeoffs;
+- which steps require human review;
+- whether a gated side effect is authorized.
+
+The agent should investigate:
+
+- current code, data, and project conventions;
+- libraries, APIs, runtime constraints, and existing tools;
+- verifiable cost, safety, compatibility, and freshness facts;
+- implementation details that do not alter the user's product intent.
 
 ## Final Output Format
 
@@ -42,6 +107,10 @@ Good, the request is clear enough. Here is the precise version:
 **Suggested Execution Surface**
 
 <Recommend one primary agent/tool and at most one backup. Explain briefly why.>
+
+**Assumptions And Gates**
+
+<List any remaining assumptions. Name every side effect that still needs explicit authorization.>
 
 **Confirmation**
 
@@ -63,3 +132,4 @@ Does this match what you want to ask?
 - Recommending a tool before understanding the task.
 - Assuming private skills, private accounts, or private project history exist.
 - Hiding unresolved assumptions in the refined prompt.
+- Treating a refined prompt, selection, or profile preference as permission to perform a gated action.
