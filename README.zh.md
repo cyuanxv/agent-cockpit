@@ -1,5 +1,7 @@
 # Agent Cockpit
 
+[![CI](https://github.com/cyuanxv/agent-cockpit/actions/workflows/ci.yml/badge.svg)](https://github.com/cyuanxv/agent-cockpit/actions/workflows/ci.yml)
+
 Agent Cockpit 是一套模型无关、Markdown 优先的个人 agent 工作控制台。它不是一个新的 agent runtime，也不负责替代 Codex、Claude Code、Gemini CLI 这类工具；它提供的是一层方法论骨架，用来把反复出现的 AI 工作变成可拆解、可验收、可交接、可复盘的任务流程。
 
 简单说：runtime 负责“让模型调用工具干活”，Agent Cockpit 负责“让这件活有边界、有事实记录、有完成标准、有收尾动作”。
@@ -110,7 +112,15 @@ bash scripts/init-cockpit.sh --runtime codex --dry-run ~/my-agent-cockpit
 
 ## 发布说明
 
-首个公开预览版发布说明见 `docs/release-v0.1.0-public-preview.zh.md`。英文版见 `docs/release-v0.1.0-public-preview.en.md`。
+v0.2.0 发布说明见 `docs/release-v0.2.0-profile-aware-foundation.zh.md`。英文版见 `docs/release-v0.2.0-profile-aware-foundation.en.md`。
+
+历史 public preview 说明保留在 `docs/release-v0.1.0-public-preview.zh.md`。
+
+## 维护与贡献
+
+- 版本变化：[`CHANGELOG.md`](CHANGELOG.md)
+- 安全报告：[`SECURITY.md`](SECURITY.md)
+- 贡献方式：[`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ## 不包含什么
 

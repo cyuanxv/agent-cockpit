@@ -15,4 +15,4 @@ description: <一句话:这个库装什么、给谁召回>
 - `sandbox/` — 非 Cockpit 会话的 ad-hoc 产出暂存(手动挪 inbox)
 
 ## wiki 域页面清单
-(起库后逐条登记:- [域名](wiki/xxx.md) — 一句话钩子)
+(起库后逐条登记：`- [域名](wiki/xxx.md) — 一句话钩子`)

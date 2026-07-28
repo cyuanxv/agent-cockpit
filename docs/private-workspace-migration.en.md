@@ -9,10 +9,27 @@ This guide explains how to turn the public template into your own private cockpi
 Run the init script from the public repository:
 
 ```bash
-bash scripts/init-cockpit.sh ~/my-agent-cockpit
+bash scripts/init-cockpit.sh --runtime codex --dry-run ~/my-agent-cockpit
+bash scripts/init-cockpit.sh --runtime codex ~/my-agent-cockpit
 ```
 
-The script copies methods, profiles, adapters, examples, and starter private files into the target directory. It does not overwrite existing files.
+Choose `codex`, `claude`, `gemini`, `kimi`, or `generic`. The initializer creates
+the matching root instruction file, active profile and clarification
+configuration, starter private files, and the default `clarify-question` Skill.
+
+It never overwrites an existing file. An identical file is reported as
+`unchanged`; a different file is preserved and reported as `conflict`, and the
+script returns exit code 3. `--dry-run` creates nothing.
+
+## Upgrade From v0.1
+
+Initialize v0.2 into a new directory first. Review its root instruction file and
+active files under `repo-config/`, then move your private profile, project state,
+task history, and knowledge-base links deliberately.
+
+Do not run a bulk copy over the new directory. The v0.2 initializer's conflict
+report is the migration checklist: compare each conflict, keep the private
+content you still need, and adopt the new policy structure manually.
 
 ## 2. Write Your User Profile
 
@@ -72,10 +89,12 @@ Only move stable reusable knowledge into the knowledge base. Keep raw process hi
 
 Use `repo-config/` to track local structure:
 
-- `kb-registry.example.md` for knowledge bases and write policies;
-- `projects-registry.example.md` for projects known to the workspace.
+- `kb-registry.md` for knowledge bases and write policies;
+- `projects-registry.md` for projects known to the workspace;
+- `profile-sources.md` for profile and Markdown memory sources;
+- `clarification-policy.md` for local clarification rules.
 
-Rename the examples when you are ready to use them for real.
+The initializer creates these active filenames from safe examples.
 
 ## 7. Add Journals And Decision Records
 
@@ -91,7 +110,9 @@ A good rule:
 
 ## 8. Connect Agent Runtimes
 
-Use the files in `adapters/` to connect your preferred clients, such as Codex, Claude Code, Gemini, or Kimi Code.
+The initializer creates `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or
+`AGENT_INSTRUCTIONS.md` for the selected runtime. Review that root file and the
+matching route under `adapters/`.
 
 Keep runtime-specific private bootstrap files out of the public repository if they contain local paths, internal project names, or account details.
 
@@ -119,10 +140,11 @@ Before publishing changes, run a sanitization pass:
 
 ## Minimal Migration Checklist
 
-- [ ] Run `scripts/init-cockpit.sh`.
+- [ ] Run `scripts/init-cockpit.sh --runtime <runtime> --dry-run <target>`.
+- [ ] Run the same command without `--dry-run`.
 - [ ] Edit `user-profile.md`.
-- [ ] Edit `project-state.md`.
+- [ ] Review `repo-config/profile-sources.md` and `repo-config/clarification-policy.md`.
 - [ ] Run one example task as a real task.
 - [ ] Create one personal knowledge base.
-- [ ] Add registries only after they are useful.
+- [ ] Resolve conflicts manually; never bulk-overwrite the target.
 - [ ] Keep private data out of public commits.

@@ -1,5 +1,7 @@
 # Agent Cockpit
 
+[![CI](https://github.com/cyuanxv/agent-cockpit/actions/workflows/ci.yml/badge.svg)](https://github.com/cyuanxv/agent-cockpit/actions/workflows/ci.yml)
+
 Agent Cockpit is a model-agnostic, Markdown-first control plane for working with coding and research agents. It is not an agent runtime and does not replace tools like Codex, Claude Code, or Gemini CLI. It is a lightweight methodology layer for turning repeated AI work into scoped tasks, explicit facts, completion gates, handoff documents, and reusable skills.
 
 In short: your runtime makes the model use tools; Agent Cockpit makes the work bounded, evidence-backed, reviewable, and recoverable.
@@ -104,7 +106,15 @@ For a publication-ready overview, read `docs/launch-article.en.md`. Chinese vers
 
 ## Release Notes
 
-The first public-preview release notes are in `docs/release-v0.1.0-public-preview.en.md`. Chinese version: `docs/release-v0.1.0-public-preview.zh.md`.
+The v0.2.0 release notes are in `docs/release-v0.2.0-profile-aware-foundation.en.md`. Chinese version: `docs/release-v0.2.0-profile-aware-foundation.zh.md`.
+
+Historical public-preview notes remain in `docs/release-v0.1.0-public-preview.en.md`.
+
+## Maintenance And Contributions
+
+- Changes: [`CHANGELOG.md`](CHANGELOG.md)
+- Security reports: [`SECURITY.md`](SECURITY.md)
+- Contributions: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ## Privacy Boundary
 
