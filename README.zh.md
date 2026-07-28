@@ -35,18 +35,32 @@ Agent Cockpit 是一套模型无关、Markdown 优先的个人 agent 工作控�
 - 中文入口是 `README.zh.md`。
 - 已完成双语化的文档使用 `.en.md` / `.zh.md` 后缀。不要用复制文件伪装成翻译；尚未翻译的历史文档先保留原文件名。
 
-## 10 分钟上手
+## v0.3 CLI 预览
 
-1. Fork 或复制这个仓库，作为自己的私有工作区模板。
-2. 用初始化脚本选择常用 runtime；脚本会生成根入口、生效配置和默认 `clarify-question` Skill。
-3. 编辑生成的 `user-profile.md`，写清自己的协作偏好、风险边界和常用项目。
-4. 先只选一个任务类型试跑，例如 `profiles/research.md` 或 `profiles/handoff.md`。
-5. 为这个任务建一个目录，最少放三份文件：`facts.md`、`brief.md`、`ledger.md`。
-6. 执行前填 `method/readiness.md`，确认目标和完成标准够清楚。
-7. 执行中按 `method/loop-ledger.md` 记录 OPEN / CLOSED / BLOCKED。
-8. 收尾时按 `method/completion-gates.md` 自查，不要只凭感觉结束。
+`main` 分支现在包含可安装的 v0.3.0 alpha CLI；它尚未发布到 PyPI，也还
+没有 v0.3.0 Release。需要 Python 3.10+ 和 Git，支持 macOS、Linux 和 WSL：
 
-最小可用版本不需要一次性照搬全部目录。先让一个真实任务闭环，再逐步补齐 profile、skill、知识库和自动化。
+```bash
+pipx install git+https://github.com/cyuanxv/agent-cockpit.git
+# 或
+uv tool install git+https://github.com/cyuanxv/agent-cockpit.git
+```
+
+从本地 clone 安装：
+
+```bash
+python3 -m pip install .
+```
+
+创建最小私有工作区并检查环境：
+
+```bash
+cockpit init --runtime codex ~/my-agent-cockpit
+cockpit --root ~/my-agent-cockpit doctor
+```
+
+`init` 不覆盖现有文件；遇到冲突时不做部分写入。编辑生成的
+`user-profile.md` 和 `.cockpit/config.json` 后，再开始首个任务。
 
 ## 私有目录怎么补
 
@@ -77,32 +91,30 @@ Agent Cockpit 是一套模型无关、Markdown 优先的个人 agent 工作控�
 
 初始化后，编辑生成的 `repo-config/profile-sources.md` 和 `repo-config/clarification-policy.md`。所有策略都可配置，但降低安全等级时必须逐条确认、显示警告，并且不能绕过 runtime 或仓库的硬门禁。
 
-## 初始化脚本
-
-用 `--runtime` 选择 agent，初始化器会生成它自动读取的根入口、实际生效的
-画像/澄清配置，并默认安装 `clarify-question`：
+## Worktree 任务闭环
 
 ```bash
-bash scripts/init-cockpit.sh --runtime codex ~/my-agent-cockpit
+cockpit --root ~/my-agent-cockpit repos
+cockpit --root ~/my-agent-cockpit start my-task --no-fetch
+cockpit --root ~/my-agent-cockpit status my-task
+cockpit --root ~/my-agent-cockpit prepare my-task \
+  --repo workspace --path path/to/file --message "Describe the change"
+cockpit --root ~/my-agent-cockpit finish my-task --dry-run
 ```
 
-支持 `codex`、`claude`、`gemini`、`kimi` 和 `generic`。默认只安装
-`clarify-question`；可以显式选择其它公开 Skill，或不安装 Skill：
+`finish` 只有收到明确授权和配置的确认短语后才会集成。`cleanup` 是另一道门：
+先运行 `cleanup <task-id> --dry-run`，确认后再传 `--confirm cleanup`。它拒绝
+dirty、等待 review、需要修复或尚未集成的任务。
+
+旧版 `repo-config/git-repo-policies.json` 可先无副作用预览迁移：
 
 ```bash
-bash scripts/init-cockpit.sh --runtime claude --skill kimi-code-video ~/my-agent-cockpit
-bash scripts/init-cockpit.sh --runtime generic --no-skills ~/my-agent-cockpit
-bash scripts/init-cockpit.sh --runtime codex --dry-run ~/my-agent-cockpit
+cockpit --root ~/my-agent-cockpit migrate --dry-run
+cockpit --root ~/my-agent-cockpit migrate --confirm migrate
 ```
 
-脚本绝不覆盖已有文件。相同文件记为 unchanged；内容不同记为 conflict，并返回
-状态码 3，让你先比较后决定。`--dry-run` 不创建目标目录。
-
-## 实验性 Worktree 脚本
-
-`skills/manage-task-workspaces/` 是 v0.1 时代保留的 experimental/frozen 示例，
-不是 v0.2 的可安装 CLI。不要把仓内脚本路径写进长期自动化；正式的安装、配置、
-迁移和诊断入口计划在 v0.3.0 提供。
+仓内 `scripts/init-cockpit.sh` 仍用于复制完整方法论模板和公开 Skills；新的
+`cockpit init` 用于创建最小可运行工作区。
 
 ## 为什么需要 Agent Cockpit
 

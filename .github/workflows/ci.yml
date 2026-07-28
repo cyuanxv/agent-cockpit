@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Verify (${{ matrix.os }})
+    name: Verify (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -19,6 +19,9 @@ jobs:
         os:
           - ubuntu-latest
           - macos-latest
+        python:
+          - "3.10"
+          - "3.12"
 
     steps:
       - name: Check out repository
@@ -27,17 +30,24 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python }}
+
+      - name: Install CLI
+        run: python3 -m pip install .
+
+      - name: Smoke test installed command
+        run: cockpit version --json
 
       - name: Check repository structure and content
         run: python3 scripts/check_repository.py
 
       - name: Run tests
-        run: >-
-          python3 -m unittest
-          scripts.tests.test_check_repository
-          scripts.tests.test_init_cockpit
-          skills.manage-task-workspaces.tests.test_task_workspace
+        run: |
+          python3 -m unittest discover -s tests
+          python3 -m unittest \
+            scripts.tests.test_check_repository \
+            scripts.tests.test_init_cockpit \
+            skills.manage-task-workspaces.tests.test_task_workspace
 
       - name: Check shell syntax
         run: find scripts skills -type f -name '*.sh' -exec bash -n {} +

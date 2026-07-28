@@ -4,6 +4,32 @@ All notable changes to Agent Cockpit are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Installable v0.3.0 CLI preview with `init`, `doctor`, `migrate`, repository
+  discovery, and the complete task Worktree lifecycle.
+- Read-only `snapshot` and `audit-worktrees` classification for cleanup
+  candidates, review waits, dirty work, unintegrated commits, repair needs, and
+  inactive tasks.
+- Configuration discovery in explicit argument, environment, private config,
+  then legacy-registry order.
+- macOS and Ubuntu install tests across Python 3.10 and 3.12.
+
+### Changed
+
+- Worktree confirmation phrases, commit-message rules, runtime commands, and
+  integration policies are configurable with conservative defaults.
+- `manage-task-workspaces` now delegates to the installed package while keeping
+  its historical script path as a compatibility shim.
+
+### Security
+
+- Cleanup requires a separate confirmation and refuses dirty, review-pending,
+  repair-pending, manual-gated, or unintegrated work.
+- Nested repository mounts must already be ignored by the workspace repository.
+- Initialization refuses conflicting files and parent-repository subdirectories
+  without writing partial output.
+
 ## [0.2.0] - 2026-07-28
 
 ### Added

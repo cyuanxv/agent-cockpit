@@ -1,23 +1,17 @@
 ---
 type: public-i18n
-title: recovery
-description: /skills/manage-task-workspaces/references/recovery.md 的中文公开版 companion。
+title: Worktree 故障恢复
+description: Agent Cockpit 任务生命周期中断后的中文恢复指南。
 source: /skills/manage-task-workspaces/references/recovery.md
 language: zh
 ---
 
-# recovery
+# Worktree 故障恢复
 
-这是 `/skills/manage-task-workspaces/references/recovery.md` 的中文公开版 companion。
+完整中文恢复矩阵和命令见 [recovery.md](recovery.md)。先运行
+`cockpit status <task-id>` 和 `cockpit repair <task-id>`，保留现场，不强制删除
+Worktree、不强推、不重写共享历史。
 
-## 用途
-
-这份技能文档用于agent 在任务中可遵循的可复用技能或参考资料
-
-## 使用方式
-
-搭建自己的私有 Agent Cockpit 工作区时，请把它和源 Markdown 一起阅读。示例路径、项目名、台账和策略都应该替换成你自己的本地约定。
-
-## 隐私边界
-
-公开仓刻意不包含私人用户画像、真实任务历史、凭证、客户数据、公司数据和私有知识库。
+PR 已合并但仍显示 `waiting_review` 时，先刷新配置的本地基线，再运行
+`repair --reconcile-integrated`。清理被拒绝时，先处理 dirty 文件、未集成提交、
+review 等待、人工门禁或恢复状态；CLI 不提供强制清理参数。
