@@ -35,15 +35,15 @@ Agent Cockpit 是一套模型无关、Markdown 优先的个人 agent 工作控�
 - 中文入口是 `README.zh.md`。
 - 已完成双语化的文档使用 `.en.md` / `.zh.md` 后缀。不要用复制文件伪装成翻译；尚未翻译的历史文档先保留原文件名。
 
-## v0.3 CLI 预览
+## v0.3 CLI
 
-`main` 分支现在包含可安装的 v0.3.0 alpha CLI；它尚未发布到 PyPI，也还
-没有 v0.3.0 Release。需要 Python 3.10+ 和 Git，支持 macOS、Linux 和 WSL：
+v0.3.0 是 Agent Cockpit 第一个可安装的 CLI 版本。它从 GitHub 固定 tag
+安装，需要 Python 3.10+ 和 Git，支持 macOS、Linux 和 WSL；暂不发布到 PyPI：
 
 ```bash
-pipx install git+https://github.com/cyuanxv/agent-cockpit.git
+pipx install git+https://github.com/cyuanxv/agent-cockpit.git@v0.3.0
 # 或
-uv tool install git+https://github.com/cyuanxv/agent-cockpit.git
+uv tool install git+https://github.com/cyuanxv/agent-cockpit.git@v0.3.0
 ```
 
 从本地 clone 安装：
@@ -124,7 +124,9 @@ cockpit --root ~/my-agent-cockpit migrate --confirm migrate
 
 ## 发布说明
 
-v0.2.0 发布说明见 `docs/release-v0.2.0-profile-aware-foundation.zh.md`。英文版见 `docs/release-v0.2.0-profile-aware-foundation.en.md`。
+v0.3.0 发布说明见 `docs/release-v0.3.0-installable-worktree-cli.zh.md`。英文版见 `docs/release-v0.3.0-installable-worktree-cli.en.md`。
+
+v0.2.0 发布说明继续保留在 `docs/release-v0.2.0-profile-aware-foundation.zh.md`。
 
 历史 public preview 说明保留在 `docs/release-v0.1.0-public-preview.zh.md`。
 
