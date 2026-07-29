@@ -805,7 +805,7 @@ def finish_direct_main(record: dict[str, Any]) -> None:
 
 def gh_existing_pr(repo: Path, branch: str) -> dict[str, Any] | None:
     result = run(
-        ["gh", "pr", "view", branch, "--json", "url,state,isDraft"],
+        ["gh", "pr", "view", branch, "--json", "url,state,isDraft,headRefOid"],
         cwd=repo,
         check=False,
     )
@@ -826,11 +826,20 @@ def finish_pull_request(record: dict[str, Any], task_id: str) -> None:
     git(repo, "push", "-u", remote, record["branch"])
     record["phase"] = "branch_pushed"
     existing_pr = gh_existing_pr(repo, record["branch"])
-    if existing_pr and existing_pr.get("state") == "MERGED":
+    current_head = git(repo, "rev-parse", "HEAD").stdout.strip()
+    if (
+        existing_pr
+        and existing_pr.get("state") == "MERGED"
+        and existing_pr.get("headRefOid") == current_head
+    ):
         record["pr_url"] = existing_pr.get("url")
         record["phase"] = "complete"
         return
-    url = existing_pr.get("url") if existing_pr else None
+    url = (
+        existing_pr.get("url")
+        if existing_pr and existing_pr.get("state") == "OPEN"
+        else None
+    )
     if not url:
         created = run(
             [

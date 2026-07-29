@@ -404,6 +404,114 @@ exit 0
         self.assertEqual(cleanup.returncode, 2)
         self.assertIn("review", cleanup.stderr)
 
+    def test_pull_request_policy_does_not_reuse_merged_pr_for_new_head(self) -> None:
+        self._write_policy(root_integration="pull_request")
+        fake_bin = self.temp / "fake-stale-merged-pr-bin"
+        fake_bin.mkdir()
+        fake_gh = fake_bin / "gh"
+        fake_gh.write_text(
+            """#!/usr/bin/env bash
+if [[ "$1 $2" == "pr view" ]]; then
+  old_head="$(git rev-parse HEAD^)"
+  printf '{"url":"https://example.invalid/pull/old","state":"MERGED","isDraft":false,"headRefOid":"%s"}\n' "$old_head"
+  exit 0
+fi
+if [[ "$1 $2" == "pr create" ]]; then
+  echo "https://example.invalid/pull/new"
+  exit 0
+fi
+exit 0
+""",
+            encoding="utf-8",
+        )
+        fake_gh.chmod(0o755)
+        env = dict(os.environ)
+        env["PATH"] = f"{fake_bin}:{env['PATH']}"
+
+        self.cli("start", "stale-merged-pr")
+        workspace = Path(self.state("stale-merged-pr")["workspace"])
+        (workspace / "new-head.txt").write_text("new head\n", encoding="utf-8")
+        self.cli(
+            "prepare",
+            "stale-merged-pr",
+            "--repo",
+            "cockpit",
+            "--path",
+            "new-head.txt",
+            "--message",
+            "新增旧请求复用回归测试",
+        )
+        self.cli(
+            "finish",
+            "stale-merged-pr",
+            "--confirm",
+            "integrate",
+            env=env,
+        )
+
+        state = self.state("stale-merged-pr")
+        self.assertEqual(state["status"], "waiting")
+        self.assertEqual(
+            state["repositories"][0]["phase"],
+            "waiting_review",
+        )
+        self.assertEqual(
+            state["repositories"][0]["pr_url"],
+            "https://example.invalid/pull/new",
+        )
+
+    def test_pull_request_policy_accepts_merged_pr_for_current_head(self) -> None:
+        self._write_policy(root_integration="pull_request")
+        fake_bin = self.temp / "fake-current-merged-pr-bin"
+        fake_bin.mkdir()
+        fake_gh = fake_bin / "gh"
+        fake_gh.write_text(
+            """#!/usr/bin/env bash
+if [[ "$1 $2" == "pr view" ]]; then
+  current_head="$(git rev-parse HEAD)"
+  printf '{"url":"https://example.invalid/pull/current","state":"MERGED","isDraft":false,"headRefOid":"%s"}\n' "$current_head"
+  exit 0
+fi
+if [[ "$1 $2" == "pr create" ]]; then
+  exit 99
+fi
+exit 0
+""",
+            encoding="utf-8",
+        )
+        fake_gh.chmod(0o755)
+        env = dict(os.environ)
+        env["PATH"] = f"{fake_bin}:{env['PATH']}"
+
+        self.cli("start", "current-merged-pr")
+        workspace = Path(self.state("current-merged-pr")["workspace"])
+        (workspace / "current-head.txt").write_text("current head\n", encoding="utf-8")
+        self.cli(
+            "prepare",
+            "current-merged-pr",
+            "--repo",
+            "cockpit",
+            "--path",
+            "current-head.txt",
+            "--message",
+            "新增当前请求识别回归测试",
+        )
+        self.cli(
+            "finish",
+            "current-merged-pr",
+            "--confirm",
+            "integrate",
+            env=env,
+        )
+
+        state = self.state("current-merged-pr")
+        self.assertEqual(state["status"], "finished")
+        self.assertEqual(state["repositories"][0]["phase"], "complete")
+        self.assertEqual(
+            state["repositories"][0]["pr_url"],
+            "https://example.invalid/pull/current",
+        )
+
     def test_finish_refreshes_policy_and_stops_at_new_manual_gate(self) -> None:
         self.cli("start", "policy-one")
         workspace = Path(self.state("policy-one")["workspace"])

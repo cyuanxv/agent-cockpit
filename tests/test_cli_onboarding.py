@@ -19,7 +19,7 @@ class CliOnboardingTests(unittest.TestCase):
     def test_version_reports_cli_and_state_compatibility(self) -> None:
         result = cli("version", "--json")
         payload = json.loads(result.stdout)
-        self.assertEqual(payload["cli_version"], "0.3.0")
+        self.assertEqual(payload["cli_version"], "0.3.1")
         self.assertEqual(payload["supported_state_versions"], [1])
         self.assertEqual(payload["config_version"], 1)
 

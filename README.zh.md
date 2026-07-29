@@ -37,13 +37,14 @@ Agent Cockpit 是一套模型无关、Markdown 优先的个人 agent 工作控�
 
 ## v0.3 CLI
 
-v0.3.0 是 Agent Cockpit 第一个可安装的 CLI 版本。它从 GitHub 固定 tag
-安装，需要 Python 3.10+ 和 Git，支持 macOS、Linux 和 WSL；暂不发布到 PyPI：
+v0.3.0 是 Agent Cockpit 第一个可安装的 CLI 版本，最新补丁版本是 v0.3.1。
+它从 GitHub 固定 tag 安装，需要 Python 3.10+ 和 Git，支持 macOS、Linux 和
+WSL；暂不发布到 PyPI：
 
 ```bash
-pipx install git+https://github.com/cyuanxv/agent-cockpit.git@v0.3.0
+pipx install git+https://github.com/cyuanxv/agent-cockpit.git@v0.3.1
 # 或
-uv tool install git+https://github.com/cyuanxv/agent-cockpit.git@v0.3.0
+uv tool install git+https://github.com/cyuanxv/agent-cockpit.git@v0.3.1
 ```
 
 从本地 clone 安装：
@@ -125,6 +126,8 @@ cockpit --root ~/my-agent-cockpit migrate --confirm migrate
 ## 发布说明
 
 v0.3.0 发布说明见 `docs/release-v0.3.0-installable-worktree-cli.zh.md`。英文版见 `docs/release-v0.3.0-installable-worktree-cli.en.md`。
+
+v0.3.1 补丁内容见 `CHANGELOG.md`。
 
 v0.2.0 发布说明继续保留在 `docs/release-v0.2.0-profile-aware-foundation.zh.md`。
 
