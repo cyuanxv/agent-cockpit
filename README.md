@@ -37,14 +37,14 @@ In short: your runtime makes the model use tools; Agent Cockpit makes the work b
 
 ## v0.3 CLI
 
-v0.3.0 is the first installable Agent Cockpit CLI release. It is available from
-the GitHub tag, requires Python 3.10+ and Git, and supports macOS, Linux, and
-WSL. It is not published to PyPI:
+v0.3.0 is the first installable Agent Cockpit CLI release. The latest patch is
+v0.3.1. It is available from the GitHub tag, requires Python 3.10+ and Git, and
+supports macOS, Linux, and WSL. It is not published to PyPI:
 
 ```bash
-pipx install git+https://github.com/cyuanxv/agent-cockpit.git@v0.3.0
+pipx install git+https://github.com/cyuanxv/agent-cockpit.git@v0.3.1
 # or
-uv tool install git+https://github.com/cyuanxv/agent-cockpit.git@v0.3.0
+uv tool install git+https://github.com/cyuanxv/agent-cockpit.git@v0.3.1
 ```
 
 Install from a local clone:
@@ -121,6 +121,8 @@ For a publication-ready overview, read `docs/launch-article.en.md`. Chinese vers
 ## Release Notes
 
 The v0.3.0 release notes are in `docs/release-v0.3.0-installable-worktree-cli.en.md`. Chinese version: `docs/release-v0.3.0-installable-worktree-cli.zh.md`.
+
+The v0.3.1 patch is documented in `CHANGELOG.md`.
 
 The v0.2.0 release notes remain in `docs/release-v0.2.0-profile-aware-foundation.en.md`.
 
