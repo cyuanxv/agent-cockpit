@@ -35,16 +35,16 @@ In short: your runtime makes the model use tools; Agent Cockpit makes the work b
 - Chinese readers can start from `README.zh.md`.
 - Documents that have been genuinely translated use `.en.md` / `.zh.md` suffixes. Do not duplicate the same text as a fake translation; historical documents that still need translation keep their original filenames.
 
-## v0.3 CLI Preview
+## v0.3 CLI
 
-The `main` branch now includes an installable v0.3.0 alpha CLI. It has not been
-published to PyPI and there is no v0.3.0 Release yet. It requires Python 3.10+
-and Git, and supports macOS, Linux, and WSL:
+v0.3.0 is the first installable Agent Cockpit CLI release. It is available from
+the GitHub tag, requires Python 3.10+ and Git, and supports macOS, Linux, and
+WSL. It is not published to PyPI:
 
 ```bash
-pipx install git+https://github.com/cyuanxv/agent-cockpit.git
+pipx install git+https://github.com/cyuanxv/agent-cockpit.git@v0.3.0
 # or
-uv tool install git+https://github.com/cyuanxv/agent-cockpit.git
+uv tool install git+https://github.com/cyuanxv/agent-cockpit.git@v0.3.0
 ```
 
 Install from a local clone:
@@ -120,7 +120,9 @@ For a publication-ready overview, read `docs/launch-article.en.md`. Chinese vers
 
 ## Release Notes
 
-The v0.2.0 release notes are in `docs/release-v0.2.0-profile-aware-foundation.en.md`. Chinese version: `docs/release-v0.2.0-profile-aware-foundation.zh.md`.
+The v0.3.0 release notes are in `docs/release-v0.3.0-installable-worktree-cli.en.md`. Chinese version: `docs/release-v0.3.0-installable-worktree-cli.zh.md`.
+
+The v0.2.0 release notes remain in `docs/release-v0.2.0-profile-aware-foundation.en.md`.
 
 Historical public-preview notes remain in `docs/release-v0.1.0-public-preview.en.md`.
 
